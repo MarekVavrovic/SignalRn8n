@@ -1,0 +1,19 @@
+/* CSS for MessageList component */
+::deep .bubble-text p {
+    margin: 0 0 0.35rem;
+    line-height: 1.35;
+}
+
+    ::deep .bubble-text p + p {
+        margin-top: 0.25rem;
+    }
+
+    ::deep .bubble-text p:last-child {
+        margin-bottom: 0;
+    }
+
+::deep .bubble-text img {
+    margin: 0.25rem 0;
+    max-width: 100%;
+    height: auto;
+}

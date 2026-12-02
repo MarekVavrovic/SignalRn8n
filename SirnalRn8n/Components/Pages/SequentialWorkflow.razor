@@ -1,0 +1,22 @@
+﻿@page "/sequentialworkflow"
+@using SirnalRn8n.Components.Chat
+
+@rendermode InteractiveServer
+
+<div class="chat-page">
+    <div class="chat-card">
+        <img src="images/manual.jpg" width="650" height="300" style="display:block; margin:0 auto;" />
+        <h2 class="title">Create a Blog</h2>
+
+        <MessageList Messages="Messages" />
+
+        <ChatInput IsSending="IsSending"
+                   OnSend="SendAsync"
+                   OnClear="Clear" />
+
+        @if (!string.IsNullOrEmpty(StatusMessage))
+        {
+            <div class="status">@StatusMessage</div>
+        }
+    </div>
+</div>

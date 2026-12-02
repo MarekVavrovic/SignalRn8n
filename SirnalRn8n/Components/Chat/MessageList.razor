@@ -1,0 +1,21 @@
+﻿@using SirnalRn8n.Features.Chat
+
+<div class="messages" aria-live="polite">
+	@if (Messages.Count == 0)
+    {
+        <div>No responses yet — start the conversation.</div>
+    }
+
+    @foreach (var m in Messages)
+    {
+        <div class="bubble @(m.IsUser ? "user" : "bot")">
+            <div class="bubble-text">@((MarkupString)m.Text)</div>
+            <div class="bubble-meta">@m.Time.ToString("HH:mm")</div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ChatMessage> Messages { get; set; } = [];
+}

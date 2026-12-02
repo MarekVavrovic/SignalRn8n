@@ -1,0 +1,66 @@
+﻿@* Components/Chat/ChatInput.razor *@
+
+@using SirnalRn8n.Features.Chat
+
+<EditForm Model="@model" OnValidSubmit="Submit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-row">
+        <textarea @bind="model.Message"
+                  @bind:event="oninput"
+                  class="textarea"
+                  placeholder="@Placeholder"
+                  rows="2"></textarea>
+
+        <div class="controls">
+            <div class="meta">
+                <span class="char-count">@(model.Message?.Length ?? 0)</span>
+                <span class="max">/ @MaxLength</span>
+            </div>
+
+            <div class="buttons">
+                <button type="button" class="btn btn-ghost"
+                        @onclick="OnClear" disabled="@IsSending">
+                    Clear
+                </button>
+
+                <button type="submit" class="btn btn-primary"
+                        disabled="@(!CanSend || IsSending)">
+                    @if (IsSending)
+                    {
+                        <span class="spinner" aria-hidden="true"></span>
+                    }
+                    else
+                    {
+
+                        <span>Send</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public bool IsSending { get; set; }
+    [Parameter] public int MaxLength { get; set; } = 500;
+    [Parameter] public string Placeholder { get; set; } = "Type your message";
+
+    [Parameter] public EventCallback<string> OnSend { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+
+    private ChatRequest model = new();
+
+    private bool CanSend =>
+        !string.IsNullOrWhiteSpace(model.Message) && model.Message.Length <= MaxLength;
+
+    private async Task Submit()
+    {
+        if (!CanSend) return;
+
+        var text = model.Message!;
+        model.Message = string.Empty;       
+        await OnSend.InvokeAsync(text);
+    }
+}
