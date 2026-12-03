@@ -3,7 +3,13 @@
     using Microsoft.AspNetCore.SignalR;
     public class UpdateHub:Hub
     {
-        // This hub is used to push updates to connected clients.
-        // Clients can listen for the "ReceivedMessage" event to receive updates.
+        // Called by the client after connecting (and after every reconnect)
+        public async Task Register(string sessionId)
+        {
+            if (!Guid.TryParse(sessionId, out _))
+                throw new HubException("Invalid session id.");
+
+            await Groups.AddToGroupAsync(Context.ConnectionId, sessionId);
+        }
     }
 }

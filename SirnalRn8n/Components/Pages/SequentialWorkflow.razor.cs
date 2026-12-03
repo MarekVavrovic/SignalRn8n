@@ -9,6 +9,7 @@ namespace SirnalRn8n.Components.Pages
         [Inject] private IN8nClient N8n { get; set; } = default!;
         [Inject] private NavigationManager Nav { get; set; } = default!;
 
+        private readonly string sessionId = Guid.NewGuid().ToString("N");
         private HubConnection? hubConnection;
 
         private List<ChatMessage> Messages { get; set; } = new();
@@ -28,7 +29,11 @@ namespace SirnalRn8n.Components.Pages
                 InvokeAsync(StateHasChanged);
             });
 
+            // After an automatic reconnect we have a new ConnectionId, so join the group again
+            hubConnection.Reconnected += _ => hubConnection.InvokeAsync("Register", sessionId);
+
             await hubConnection.StartAsync();
+            await hubConnection.InvokeAsync("Register", sessionId);
         }
 
         private async Task SendAsync(string text)
@@ -39,7 +44,7 @@ namespace SirnalRn8n.Components.Pages
 
             try
             {
-                var (ok, error) = await N8n.SendAsync(new ChatRequest { Message = text });
+                var (ok, error) = await N8n.SendAsync(text, sessionId);
                 if (!ok)
                 {
                     Messages.Add(new ChatMessage(System.Net.WebUtility.HtmlEncode($"Error: {error}"), false, DateTime.Now));

@@ -17,20 +17,24 @@ public static class N8nCallbackEndpoints
             IHtmlNormalizer normalizer,
             IHubContext<UpdateHub> hub) =>
         {
-          
             var expected = config["N8n:CallbackSecret"];
-            if (string.IsNullOrEmpty(expected) ||
-                ctx.Request.Headers["X-Callback-Secret"] != expected)
+            var provided = ctx.Request.Headers["X-Callback-Secret"].ToString();
+
+            if (string.IsNullOrEmpty(expected) || provided != expected)
                 return Results.Unauthorized();
 
-            if (!body.TryGetProperty("reply", out var r) ||
-                string.IsNullOrWhiteSpace(r.GetString()))
+            if (!body.TryGetProperty("reply", out var r) || string.IsNullOrWhiteSpace(r.GetString()))
                 return Results.BadRequest("No 'reply' property found");
 
-            var clean = normalizer.Normalize(r.GetString());
-            await hub.Clients.All.SendAsync("ReceivedMessage", clean);
+            if (!body.TryGetProperty("sessionId", out var s) ||
+                !Guid.TryParse(s.GetString(), out _))
+                return Results.BadRequest("Missing or invalid 'sessionId'");
 
-            return Results.Ok(new { Status = "Update pushed to clients" });
+            var clean = normalizer.Normalize(r.GetString());
+
+            await hub.Clients.Group(s.GetString()!).SendAsync("ReceivedMessage", clean);
+          
+            return Results.Ok(new { Status = "Update pushed to session" });
         });
     }
 }

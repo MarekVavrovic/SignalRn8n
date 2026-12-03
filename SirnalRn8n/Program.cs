@@ -11,6 +11,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.Configure<N8nOptions>(builder.Configuration.GetSection("N8n"));
+
 builder.Services.AddHttpClient<IN8nClient, N8nClient>();
 builder.Services.AddSingleton<IHtmlNormalizer, HtmlNormalizer>();
 
